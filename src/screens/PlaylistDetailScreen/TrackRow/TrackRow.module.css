@@ -21,6 +21,23 @@
   background: var(--pm-green-soft);
 }
 
+.row[draggable="true"] {
+  cursor: grab;
+}
+
+.row.dragging {
+  opacity: 0.4;
+  cursor: grabbing;
+}
+
+.row.dropAbove {
+  box-shadow: inset 0 2px 0 0 var(--pm-green);
+}
+
+.row.dropBelow {
+  box-shadow: inset 0 -2px 0 0 var(--pm-green);
+}
+
 .indexCell {
   position: relative;
   font-size: var(--fs-12);

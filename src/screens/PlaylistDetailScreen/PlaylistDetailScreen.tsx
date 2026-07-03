@@ -3,10 +3,12 @@ import type { Playlist, PlaylistItem, SpotifyTrack } from "../../types";
 import {
   removePlaylistTracks,
   addTracksToPlaylist,
+  reorderPlaylistTrack,
 } from "../../lib/spotifyApi";
 import {
   removeTracksFromList,
   addTrackToList,
+  moveTrackInList,
 } from "../../lib/playlistOperations";
 import { useToast } from "../../contexts/ToastContext/ToastContext";
 import Button from "../../components/Button/Button";
@@ -129,6 +131,80 @@ const PlaylistDetailScreen = ({
     let next = 0;
     return tracks.map((t) => (t.item ? next++ : -1));
   }, [tracks]);
+
+  // Reordering (drag, and the keyboard-grab alternative) only previews via
+  // dropSlot until commit — `tracks` itself isn't touched until the drop, so
+  // there's nothing to roll back if the user cancels mid-gesture.
+  //
+  // dropSlot is the raw "insert before original position N" slot (0..tracks
+  // .length) — it's also exactly the `insert_before` value Spotify's reorder
+  // endpoint expects, so no extra translation is needed at commit time.
+  const [draggingPosition, setDraggingPosition] = useState<number | undefined>(undefined);
+  const [dropSlot, setDropSlot] = useState<number | undefined>(undefined);
+  const dragEnabled = !tracksForbidden && !loadingTracks;
+
+  const dropEdgeFor = (position: number): "above" | "below" | undefined => {
+    if (dropSlot === undefined) return undefined;
+    if (dropSlot === position) return "above";
+    if (dropSlot === tracks.length && position === tracks.length - 1) return "below";
+    return undefined;
+  };
+
+  const clearDrag = () => {
+    setDraggingPosition(undefined);
+    setDropSlot(undefined);
+  };
+
+  const commitReorder = async (fromIndex: number, insertBefore: number) => {
+    const toIndex = insertBefore > fromIndex ? insertBefore - 1 : insertBefore;
+    if (toIndex === fromIndex) return;
+    setTracks((prev) => moveTrackInList(prev, fromIndex, toIndex));
+    const result = await reorderPlaylistTrack(
+      playlist.id,
+      fromIndex,
+      insertBefore,
+      snapshotId,
+    );
+    if (result.error) {
+      pushError(result.error);
+    } else if (result.data) {
+      setSnapshotId(result.data.snapshot_id);
+    }
+  };
+
+  const handleDragStart = (position: number) => {
+    setDraggingPosition(position);
+    setDropSlot(position);
+  };
+
+  const handleDragOverRow = (position: number, edge: "above" | "below") => {
+    if (draggingPosition === undefined) return;
+    setDropSlot(edge === "below" ? position + 1 : position);
+  };
+
+  const handleDrop = () => {
+    if (draggingPosition !== undefined && dropSlot !== undefined) {
+      commitReorder(draggingPosition, dropSlot);
+    }
+    clearDrag();
+  };
+
+  const handleGrabToggle = (position: number) => {
+    if (draggingPosition === undefined) {
+      handleDragStart(position);
+      return;
+    }
+    if (draggingPosition === position) {
+      handleDrop();
+    }
+  };
+
+  const handleKeyMove = (delta: number) => {
+    if (draggingPosition === undefined) return;
+    setDropSlot((prev) =>
+      Math.max(0, Math.min(tracks.length, (prev ?? draggingPosition) + delta)),
+    );
+  };
 
   const anyChecked = selection.size > 0;
   const allChecked = selection.size > 0 && selection.size === tracks.length;
@@ -332,6 +408,13 @@ const PlaylistDetailScreen = ({
                 </div>
               ) : (
                 <div className={styles.trackList}>
+                  {dragEnabled && (
+                    <p id="trackReorderInstructions" className={styles.srOnly}>
+                      Press Space or Enter to pick up a song, use the up and
+                      down arrow keys to move it, press Space or Enter again
+                      to drop it in place, or press Escape to cancel.
+                    </p>
+                  )}
                   {tracks.map((track, i) => (
                     <TrackRow
                       key={i}
@@ -346,6 +429,17 @@ const PlaylistDetailScreen = ({
                       isPaused={isPaused}
                       onSelect={toggleOne}
                       onPlay={onPlay}
+                      position={i}
+                      dragEnabled={dragEnabled}
+                      isDragging={draggingPosition === i}
+                      dropEdge={dropEdgeFor(i)}
+                      onDragStart={handleDragStart}
+                      onDragOverRow={handleDragOverRow}
+                      onDrop={handleDrop}
+                      onDragEnd={clearDrag}
+                      onGrabToggle={handleGrabToggle}
+                      onKeyMove={handleKeyMove}
+                      onKeyCancel={clearDrag}
                     />
                   ))}
                 </div>

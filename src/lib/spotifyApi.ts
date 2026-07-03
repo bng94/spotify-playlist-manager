@@ -136,6 +136,23 @@ export const removePlaylistTracks = (
     }),
   });
 
+export const reorderPlaylistTrack = (
+  playlistId: string,
+  rangeStart: number,
+  insertBefore: number,
+  snapshotId: string,
+): Promise<SpotifyResponse<{ snapshot_id: string }>> =>
+  spotifyFetch<{ snapshot_id: string }>(`/playlists/${playlistId}/tracks`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      range_start: rangeStart,
+      range_length: 1,
+      insert_before: insertBefore,
+      snapshot_id: snapshotId,
+    }),
+  });
+
 interface SpotifySearchResponse {
   tracks: { items: SpotifyTrack[]; total: number; next: string | null };
 }

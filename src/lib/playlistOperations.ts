@@ -21,3 +21,14 @@ export const addTrackToList = (items: PlaylistItem[], item: PlaylistItem): Playl
   return [...items, item];
 };
 
+export const moveTrackInList = (
+  items: PlaylistItem[],
+  fromIndex: number,
+  toIndex: number,
+): PlaylistItem[] => {
+  const next = [...items];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+};
+

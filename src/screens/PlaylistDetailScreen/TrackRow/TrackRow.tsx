@@ -14,6 +14,17 @@ interface TrackRowProps {
   isPaused: boolean;
   onSelect: (id: string) => void;
   onPlay: (index: number) => void;
+  position: number;
+  dragEnabled: boolean;
+  isDragging: boolean;
+  dropEdge: "above" | "below" | undefined;
+  onDragStart: (position: number) => void;
+  onDragOverRow: (position: number, edge: "above" | "below") => void;
+  onDrop: () => void;
+  onDragEnd: () => void;
+  onGrabToggle: (position: number) => void;
+  onKeyMove: (delta: number) => void;
+  onKeyCancel: () => void;
 }
 
 const formatAddedAt = (iso: string): string =>
@@ -23,6 +34,12 @@ const formatAddedAt = (iso: string): string =>
     year: "numeric",
   });
 
+// Dragging is triggered from anywhere on the row, but nested controls
+// (checkbox, the #-column play button, the Spotify link) need their own
+// clicks/keypresses to keep working instead of the row hijacking the gesture.
+const isInteractiveTarget = (el: HTMLElement) =>
+  el.closest("button, a, input") !== null;
+
 const TrackRow = ({
   track,
   index,
@@ -31,6 +48,17 @@ const TrackRow = ({
   isPaused,
   onSelect,
   onPlay,
+  position,
+  dragEnabled,
+  isDragging,
+  dropEdge,
+  onDragStart,
+  onDragOverRow,
+  onDrop,
+  onDragEnd,
+  onGrabToggle,
+  onKeyMove,
+  onKeyCancel,
 }: TrackRowProps) => {
   const id = track.item?.id ?? "";
   const title = track.item?.name ?? "";
@@ -43,7 +71,59 @@ const TrackRow = ({
   const addedAt = track.added_at ? formatAddedAt(track.added_at) : "—";
 
   return (
-    <div className={`${styles.row} ${selected ? styles.selected : ""}`}>
+    <div
+      className={[
+        styles.row,
+        selected && styles.selected,
+        isDragging && styles.dragging,
+        dropEdge === "above" && styles.dropAbove,
+        dropEdge === "below" && styles.dropBelow,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      draggable={dragEnabled}
+      tabIndex={dragEnabled ? 0 : undefined}
+      aria-roledescription={dragEnabled ? "draggable song" : undefined}
+      aria-describedby={dragEnabled ? "trackReorderInstructions" : undefined}
+      onDragStart={(e) => {
+        if (isInteractiveTarget(e.target as HTMLElement)) {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(position));
+        onDragStart(position);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const edge = e.clientY - rect.top < rect.height / 2 ? "above" : "below";
+        onDragOverRow(position, edge);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        onDrop();
+      }}
+      onDragEnd={onDragEnd}
+      onKeyDown={(e) => {
+        if (!dragEnabled || isInteractiveTarget(e.target as HTMLElement)) return;
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          onGrabToggle(position);
+        } else if (isDragging) {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            onKeyMove(-1);
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            onKeyMove(1);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            onKeyCancel();
+          }
+        }
+      }}
+    >
       <Checkbox
         checked={selected}
         onChange={() => onSelect(id)}
