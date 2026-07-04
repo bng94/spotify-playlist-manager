@@ -13,7 +13,6 @@ import {
 import { useToast } from "../../contexts/ToastContext/ToastContext";
 import Button from "../../components/Button/Button";
 import Checkbox from "../../components/Checkbox/Checkbox";
-import Icon from "../../components/Icon/Icon";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import PlaylistArt from "../../components/PlaylistArt/PlaylistArt";
 import TrackRow from "./TrackRow/TrackRow";
@@ -139,14 +138,17 @@ const PlaylistDetailScreen = ({
   // dropSlot is the raw "insert before original position N" slot (0..tracks
   // .length) — it's also exactly the `insert_before` value Spotify's reorder
   // endpoint expects, so no extra translation is needed at commit time.
-  const [draggingPosition, setDraggingPosition] = useState<number | undefined>(undefined);
+  const [draggingPosition, setDraggingPosition] = useState<number | undefined>(
+    undefined,
+  );
   const [dropSlot, setDropSlot] = useState<number | undefined>(undefined);
   const dragEnabled = !tracksForbidden && !loadingTracks;
 
   const dropEdgeFor = (position: number): "above" | "below" | undefined => {
     if (dropSlot === undefined) return undefined;
     if (dropSlot === position) return "above";
-    if (dropSlot === tracks.length && position === tracks.length - 1) return "below";
+    if (dropSlot === tracks.length && position === tracks.length - 1)
+      return "below";
     return undefined;
   };
 
@@ -273,8 +275,27 @@ const PlaylistDetailScreen = ({
 
   return (
     <div>
-      <button type="button" onClick={onBack} className={styles.backBtn}>
-        <Icon name="arrow-left" size={14} /> All playlists
+      <button
+        type="button"
+        onClick={onBack}
+        className={styles.backBtn}
+        aria-label="Back to all playlists"
+      >
+        <svg
+          className={styles.backBtnIcon}
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 12H4M10 6l-6 6 6 6" />
+        </svg>
+        Back to playlists
       </button>
 
       <div className={styles.header}>
@@ -348,11 +369,11 @@ const PlaylistDetailScreen = ({
         <>
           <div className={styles.actionBar}>
             <Button
-              icon={anyChecked ? "square" : "check"}
-              onClick={toggleAll}
-              disabled={tracks.length === 0}
+              icon="search"
+              onClick={() => setSearchOpen(true)}
+              style={{ marginLeft: "auto" }}
             >
-              {anyChecked ? "Deselect all" : "Select all"}
+              Add songs
             </Button>
             {selection.size !== 0 && (
               <Button
@@ -363,13 +384,6 @@ const PlaylistDetailScreen = ({
                 Remove selected ({selection.size})
               </Button>
             )}
-            <Button
-              icon="search"
-              onClick={() => setSearchOpen(true)}
-              style={{ marginLeft: "auto" }}
-            >
-              Add songs
-            </Button>
           </div>
 
           {!loadingTracks && tracks.length === 0 ? (
@@ -411,8 +425,8 @@ const PlaylistDetailScreen = ({
                   {dragEnabled && (
                     <p id="trackReorderInstructions" className={styles.srOnly}>
                       Press Space or Enter to pick up a song, use the up and
-                      down arrow keys to move it, press Space or Enter again
-                      to drop it in place, or press Escape to cancel.
+                      down arrow keys to move it, press Space or Enter again to
+                      drop it in place, or press Escape to cancel.
                     </p>
                   )}
                   {tracks.map((track, i) => (

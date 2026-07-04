@@ -1,15 +1,35 @@
 .backBtn {
-  background: transparent;
-  border: none;
-  color: var(--ink-3);
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-default);
+  color: var(--ink-2);
   font-size: var(--fs-12);
+  font-weight: 600;
   cursor: pointer;
-  padding: 0;
+  padding: 6px 12px 6px 9px;
   margin-bottom: 14px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-sans);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.backBtn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--ink-1);
+}
+
+.backBtnIcon {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.backBtn:hover .backBtnIcon {
+  transform: translateX(-2px);
 }
 
 .header {
@@ -60,7 +80,8 @@
 }
 
 .actionBar {
-  display: flex;
+  display: inline-flex;
+  justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-bottom: 16px;
