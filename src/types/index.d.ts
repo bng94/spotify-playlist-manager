@@ -50,10 +50,17 @@ export interface Playlist {
   owner: PlaylistOwner;
   public: boolean;
   snapshot_id: string;
+  primary_color: string | null;
   /**
    * items are the tracks stored in the playlist. This is the track list
    */
-  items?: SpotifyPage<PlaylistItem> | null;
+  items?:
+    | SpotifyPage<PlaylistItem>
+    | {
+        href: string | null;
+        total: number;
+      }
+    | null;
   type: string;
   uri: string;
 }
@@ -141,6 +148,11 @@ export interface SpotifyPage<T> {
   previous?: string | null;
   offset?: number;
   items?: T[];
+}
+
+export interface RecentlyPlayedItem {
+  track: SpotifyTrack;
+  played_at: string;
 }
 
 export interface TopArtist {

@@ -21,6 +21,7 @@ import styles from "./PlaylistDetailScreen.module.css";
 
 interface PlaylistDetailScreenProps {
   playlist: Playlist;
+  demoMode?: boolean;
   items: PlaylistItem[];
   loadingTracks: boolean;
   onBack: () => void;
@@ -55,6 +56,7 @@ const trackToPlaylistItem = (track: SpotifyTrack): PlaylistItem => ({
 const PlaylistDetailScreen = ({
   playlist,
   items,
+  demoMode,
   loadingTracks,
   onBack,
   onRename,
@@ -123,7 +125,7 @@ const PlaylistDetailScreen = ({
 
   // App.tsx's nowPlayingTracks (used to build play requests) only contains
   // tracks with a playable item, so a row's onPlay index must be its
-  // position in that filtered list, not its raw position in `tracks` —
+  // position in that filtered list, not its raw position in `tracks`
   // otherwise any null-item track (local/unavailable) before it would
   // shift every index after it out of sync with what actually gets played.
   const playableIndexes = useMemo(() => {
@@ -132,11 +134,11 @@ const PlaylistDetailScreen = ({
   }, [tracks]);
 
   // Reordering (drag, and the keyboard-grab alternative) only previews via
-  // dropSlot until commit — `tracks` itself isn't touched until the drop, so
+  // dropSlot until commit `tracks` itself isn't touched until the drop, so
   // there's nothing to roll back if the user cancels mid-gesture.
   //
   // dropSlot is the raw "insert before original position N" slot (0..tracks
-  // .length) — it's also exactly the `insert_before` value Spotify's reorder
+  // .length) it's also exactly the `insert_before` value Spotify's reorder
   // endpoint expects, so no extra translation is needed at commit time.
   const [draggingPosition, setDraggingPosition] = useState<number | undefined>(
     undefined,
@@ -242,6 +244,14 @@ const PlaylistDetailScreen = ({
     const trackUris = removed
       .map((t) => t.item?.uri)
       .filter((uri): uri is string => Boolean(uri));
+
+    if (demoMode) {
+      pushToast(
+        `Demo: Removed ${removed.length} ${removed.length === 1 ? "song" : "songs"}`,
+      );
+      return;
+    }
+
     if (trackUris.length > 0) {
       const result = await removePlaylistTracks(
         playlist.id,
@@ -264,6 +274,11 @@ const PlaylistDetailScreen = ({
     const updated = addTrackToList(tracks, playlistItem);
     setTracks(updated);
     if (track.uri) {
+      if (demoMode) {
+        pushToast(`Demo: Added "${track.name}" `);
+        return;
+      }
+
       const result = await addTracksToPlaylist(playlist.id, [track.uri]);
       if (result.error) {
         pushError(result.error);
@@ -476,6 +491,7 @@ const PlaylistDetailScreen = ({
 
           <SearchPanel
             open={searchOpen}
+            demoMode={demoMode}
             playlistName={playlist.name}
             existingIds={existingIds}
             onAdd={handleAddTrack}

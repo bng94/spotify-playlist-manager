@@ -4,6 +4,7 @@ import type { TimeRange } from "../../lib/spotifyApi";
 import type { TopArtist, SpotifyTrack } from "../../types";
 import Icon from "../../components/Icon/Icon";
 import styles from "./TopItemsModal.module.css";
+import { DEMO_TOP_ARTISTS, DEMO_TOP_TRACKS } from "../../lib/demoData";
 
 const TIME_RANGES: { key: TimeRange; label: string }[] = [
   { key: "long_term", label: "All Time" },
@@ -20,6 +21,7 @@ type TabCache = Record<TimeRange, TabState>;
 
 interface TopItemsModalProps {
   type: "artists" | "tracks";
+  demoMode?: boolean;
   onClose: () => void;
 }
 
@@ -96,7 +98,7 @@ const TrackRow = ({ item, rank }: { item: SpotifyTrack; rank: number }) => {
   );
 };
 
-function TopItemsModal({ type, onClose }: TopItemsModalProps) {
+function TopItemsModal({ type, demoMode, onClose }: TopItemsModalProps) {
   const [activeTab, setActiveTab] = useState<TimeRange>("long_term");
   const [cache, setCache] = useState<TabCache>(initialCache);
 
@@ -104,14 +106,33 @@ function TopItemsModal({ type, onClose }: TopItemsModalProps) {
 
   useEffect(() => {
     if (fetchedRef.current.has(activeTab)) return;
-    fetchedRef.current.add(activeTab);
     let cancelled = false;
-    setCache((prev) => ({ ...prev, [activeTab]: { items: [], loading: true } }));
+    setCache((prev) => ({
+      ...prev,
+      [activeTab]: { items: [], loading: true },
+    }));
     (async () => {
-      const res = type === "artists"
-        ? await getTopArtists(activeTab, 10)
-        : await getTopTracks(activeTab, 10);
+      if (demoMode) {
+        const demoItems =
+          type === "artists" ? DEMO_TOP_ARTISTS : DEMO_TOP_TRACKS;
+        const sliceCount =
+          activeTab === "medium_term" ? 5 : activeTab === "short_term" ? 3 : 10;
+
+        setCache((prev) => ({
+          ...prev,
+          [activeTab]: {
+            items: demoItems.slice(0, sliceCount),
+            loading: false,
+          },
+        }));
+        return;
+      }
+      const res =
+        type === "artists"
+          ? await getTopArtists(activeTab, 10)
+          : await getTopTracks(activeTab, 10);
       if (cancelled) return;
+      if (!res.error) fetchedRef.current.add(activeTab);
       setCache((prev) => ({
         ...prev,
         [activeTab]: { items: res.data?.items ?? [], loading: false },

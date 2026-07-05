@@ -1,13 +1,15 @@
 # Spotify Playlist Manager
 
-> [!CAUTION]
-> Spotify API changes no longer allow public access if not assosiated with a company and has over 250k users.
+> [!IMPORTANT]
+> Due to changes to the Spotify Web API, applications in development mode can only be accessed by users added to the app's allowlist.
 >
-> Unfortunately this app does not work unless I've personally add you onto the one of the 5 user slot in developer dashboard.
+> Users who are not on the allowlist will see demo data instead of live Spotify data. The demo is based on a snapshot of real public Spotify playlists, so the playlists shown in the application may differ from their current contents on Spotify. The demo includes  link directly to Spotify.
 
-A web app that lets users create, edit, and manage their playlists, and bulk remove songs from playlists.
+A React and TypeScript web application that enhances Spotify playlist management by allowing users to create, edit, organize, and bulk remove tracks from their playlists.
 
-I tend to add a lot of songs I like — or discover them through the Shazam app — into my Spotify playlists, and now have over 200 songs that need to be rearranged. Spotify doesn't have a way to select multiple songs in a playlist at once to move them to another playlist or remove them outright, but with the Spotify API, I decided to build that capability.
+I frequently add songs I enjoy—or discover through Shazam—to my Spotify playlists. Over time, my playlists grew to hundreds of tracks, making them difficult to organize.
+
+Although Spotify allows playlist editing, it doesn't provide an easy way to select multiple tracks and remove them in bulk. This project uses the Spotify Web API to add those missing playlist management features.
 
 ## Setup
 

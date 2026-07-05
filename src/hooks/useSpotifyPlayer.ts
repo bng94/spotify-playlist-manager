@@ -8,7 +8,10 @@ interface SpotifyPlayerState {
   position: number;
 }
 
-export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => void) {
+export function useSpotifyPlayer(
+  enabled: boolean,
+  onError?: (msg: string) => void,
+) {
   const playerRef = useRef<Spotify.Player | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [playbackError, setPlaybackError] = useState(false);
@@ -26,7 +29,8 @@ export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => vo
   useEffect(() => {
     if (playerState.isPaused) return;
     const interval = setInterval(() => {
-      const estimated = positionRef.current.position + (Date.now() - positionRef.current.at);
+      const estimated =
+        positionRef.current.position + (Date.now() - positionRef.current.at);
       setPlayerState((prev) => ({ ...prev, position: estimated }));
     }, 500);
     return () => clearInterval(interval);
@@ -47,7 +51,9 @@ export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => vo
         name: "Spotify Playlist Manager",
         getOAuthToken: (cb) => {
           const stored = sessionStorage.getItem("spotify_access_token") ?? "";
-          const expiresAt = Number(sessionStorage.getItem("spotify_token_expires_at") ?? 0);
+          const expiresAt = Number(
+            sessionStorage.getItem("spotify_token_expires_at") ?? 0,
+          );
           if (expiresAt > 0 && Date.now() > expiresAt) {
             refreshAccessToken().then((refreshed) => cb(refreshed ?? stored));
           } else {
@@ -104,7 +110,7 @@ export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => vo
         onError?.(
           isFirefox
             ? "Spotify playback is blocked by Firefox's Enhanced Tracking Protection. Click the shield icon in the address bar and disable protection for this site, then refresh."
-            : "Spotify authentication failed — try logging out and back in.",
+            : "Spotify authentication failed. Try logging out and back in.",
         );
       });
       player.addListener("account_error", ({ message }) => {
@@ -119,7 +125,7 @@ export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => vo
         if (!success && !sdkErrorRef.current) {
           sdkErrorRef.current = true;
           setPlaybackError(true);
-          onError?.("Spotify player failed to connect — try refreshing.");
+          onError?.("Spotify player failed to connect.");
         }
       });
 
@@ -148,8 +154,8 @@ export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => vo
 
   const togglePlay = useCallback(() => playerRef.current?.togglePlay(), []);
 
-  const [volume, setVolume] = useState(
-    () => Number(localStorage.getItem("player_volume") ?? 0.5),
+  const [volume, setVolume] = useState(() =>
+    Number(localStorage.getItem("player_volume") ?? 0.5),
   );
 
   const setPlayerVolume = useCallback((v: number) => {
@@ -158,5 +164,13 @@ export function useSpotifyPlayer(enabled: boolean, onError?: (msg: string) => vo
     playerRef.current?.setVolume(v);
   }, []);
 
-  return { deviceId, playerState, playbackError, seek, togglePlay, volume, setPlayerVolume };
+  return {
+    deviceId,
+    playerState,
+    playbackError,
+    seek,
+    togglePlay,
+    volume,
+    setPlayerVolume,
+  };
 }

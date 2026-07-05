@@ -1,6 +1,7 @@
 import type {
   Playlist,
   PlaylistItem,
+  RecentlyPlayedItem,
   SpotifyPage,
   SpotifyTrack,
   TopArtist,
@@ -102,7 +103,12 @@ export const getPlaylistWithTracks = async (
   // `items` field entirely or (per the list endpoint's shape) includes just
   // an `href` + `total` summary. Either way, fetch the first page of tracks
   // separately: from that href when present, or the default items endpoint.
-  if (!data.items?.items?.length) {
+  // `items` may be a full track page (from /playlists/{id}) or just an
+  // { href, total } summary (the /me/playlists shape) — only the page carries
+  // `next`, so use that to tell them apart before reading its `.items`.
+  const embedded =
+    data.items && "next" in data.items ? data.items : null;
+  if (!embedded?.items?.length) {
     const path = data.items?.href
       ? data.items.href.replace(SPOTIFY_API_BASE, "")
       : `/playlists/${playlistId}/items`;
@@ -214,4 +220,17 @@ export const getTopArtists = (timeRange: TimeRange, limit = 50, offset = 0) =>
 export const getTopTracks = (timeRange: TimeRange, limit = 50, offset = 0) =>
   spotifyFetch<SpotifyPage<SpotifyTrack>>(
     `/me/top/tracks?time_range=${timeRange}&limit=${limit}&offset=${offset}`,
+  );
+
+// Recently-played returns raw play history (newest first, with repeats) — it
+// has cursors rather than the usual page shape, so it isn't a SpotifyPage.
+interface RecentlyPlayedResponse {
+  items: RecentlyPlayedItem[];
+  next: string | null;
+  cursors: { after?: string; before?: string } | null;
+}
+
+export const getRecentlyPlayed = (limit = 50) =>
+  spotifyFetch<RecentlyPlayedResponse>(
+    `/me/player/recently-played?limit=${limit}`,
   );

@@ -53,7 +53,7 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
       const params = new URLSearchParams({
         response_type: "code",
         client_id: SPOTIFY_CLIENT_ID,
-        scope: "user-read-private user-read-email playlist-read-private playlist-modify-public playlist-modify-private streaming user-modify-playback-state user-top-read user-follow-read",
+        scope: "user-read-private user-read-email playlist-read-private playlist-modify-public playlist-modify-private streaming user-modify-playback-state user-top-read user-follow-read user-read-recently-played",
         redirect_uri: SPOTIFY_REDIRECT_URI,
         state,
         code_challenge_method: "S256",
