@@ -18,6 +18,7 @@ import PlaylistArt from "../../components/PlaylistArt/PlaylistArt";
 import TrackRow from "./TrackRow/TrackRow";
 import SearchPanel from "./SearchPanel/SearchPanel";
 import styles from "./PlaylistDetailScreen.module.css";
+import BackPlaylistButton from "../../components/Button/BackPlaylistButton";
 
 interface PlaylistDetailScreenProps {
   playlist: Playlist;
@@ -290,28 +291,7 @@ const PlaylistDetailScreen = ({
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className={styles.backBtn}
-        aria-label="Back to all playlists"
-      >
-        <svg
-          className={styles.backBtnIcon}
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.25"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M20 12H4M10 6l-6 6 6 6" />
-        </svg>
-        Back to playlists
-      </button>
+      <BackPlaylistButton onClick={onBack} />
 
       <div className={styles.header}>
         <PlaylistArt playlist={playlist} size={160} radius={6} />

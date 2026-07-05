@@ -75,7 +75,7 @@ const PlaylistsScreen = ({
           ))}
         </div>
       ) : showDemoPrompt ? (
-        <DemoNotice context="playlists" onLoadDemo={onLoadDemo} />
+        <DemoNotice context="playlists and tracks" onLoadDemo={onLoadDemo} />
       ) : playlists.length === 0 ? (
         <div className={`pm-surface-card ${styles.empty}`}>
           <div className={styles.emptyTitle}>No playlists.</div>
@@ -117,12 +117,13 @@ const PlaylistsScreen = ({
           message={
             <>
               Are you sure you want to delete{" "}
-              <strong>"{pendingDelete.name}"</strong>? You can recover it
-              within 90 days at{" "}
+              <strong>"{pendingDelete.name}"</strong>? You can recover it within
+              90 days at{" "}
               <a
                 href="https://www.spotify.com/us/account/recover-playlists/"
                 target="_blank"
                 rel="noreferrer"
+                className={`pm-link`}
               >
                 spotify.com/account/recover-playlists
               </a>

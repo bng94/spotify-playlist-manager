@@ -30,16 +30,17 @@
 .demoBar {
   position: relative;
   background: var(--bg-player);
-  border-top: 0.5px solid var(--border-subtle);
   padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  max-width: 960px;
+  width: 100%;
+  margin: auto;
   gap: 16px;
 }
 
 .demoPlayBtn {
-  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -269,6 +270,10 @@
 
   .center {
     gap: 0;
+  }
+
+  .demoBar {
+    border-top: 0.5px solid var(--border-subtle);
   }
 
   .transport {

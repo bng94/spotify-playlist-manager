@@ -18,8 +18,15 @@ const DemoNotice = ({ context, onLoadDemo }: DemoNoticeProps) => (
       for accounts the developer has added to the allowlist. You can still
       explore the interface with sample {context}.
     </p>
-    <Button variant="primary" icon="eye" onClick={onLoadDemo}>
-      Preview with sample data
+    <Button
+      variant="primary"
+      onClick={onLoadDemo}
+      style={{
+        width: "100%",
+        justifyContent: "center",
+      }}
+    >
+      Preview with demo data
     </Button>
   </div>
 );

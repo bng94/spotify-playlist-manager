@@ -88,7 +88,6 @@ const NowPlayingBar = ({
             rel="noopener noreferrer"
             className={`pm-btn pm-btn--primary pm-btn--pill ${styles.demoPlayBtn}`}
           >
-            <Icon name="brand-spotify" size={15} />
             Play song on Spotify
           </a>
         </div>

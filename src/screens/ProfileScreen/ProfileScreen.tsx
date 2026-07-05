@@ -22,6 +22,7 @@ import type { TopArtist, SpotifyTrack, RecentlyPlayedItem } from "../../types";
 import TopItemsModal from "./TopItemsModal";
 import RecentlyPlayedModal from "./RecentlyPlayedModal";
 import styles from "./ProfileScreen.module.css";
+import BackPlaylistButton from "../../components/Button/BackPlaylistButton";
 
 interface ProfileScreenProps {
   onBack: () => void;
@@ -133,10 +134,9 @@ const ProfileScreen = ({
     return (
       <div>
         <PageHeader overline="Account" title="Profile" />
-        <DemoNotice context="your profile" onLoadDemo={onLoadDemo} />
+        <DemoNotice context="profile" onLoadDemo={onLoadDemo} />
         <div className={styles.actions}>
-          <Button onClick={onBack}>Back to playlists</Button>
-          <Button variant="ghost" icon="logout" onClick={onLogout}>
+          <Button variant="secondary" icon="logout" onClick={onLogout}>
             Log out
           </Button>
         </div>
@@ -147,6 +147,7 @@ const ProfileScreen = ({
   return (
     <>
       <div>
+        <BackPlaylistButton onClick={onBack} />
         <PageHeader overline="Account" title="Profile" />
 
         <div className={`pm-surface-card ${styles.avatarCard}`}>
@@ -345,8 +346,7 @@ const ProfileScreen = ({
         </div>
 
         <div className={styles.actions}>
-          <Button onClick={onBack}>Back to playlists</Button>
-          <Button variant="ghost" icon="logout" onClick={onLogout}>
+          <Button variant="secondary" icon="logout" onClick={onLogout}>
             Log out
           </Button>
         </div>

@@ -229,7 +229,7 @@ function App() {
   // Demo preview is read-only — block writes that would 403 for the visitor.
   const blockedInDemo = useCallback(() => {
     if (!demoPlaylists) return false;
-    pushToast("This is a sample preview — sign-in required to make changes.");
+    pushToast("Demo: Changes are not saved.");
     return true;
   }, [demoPlaylists, pushToast]);
   const {

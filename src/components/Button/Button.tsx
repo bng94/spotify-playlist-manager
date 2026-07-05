@@ -2,7 +2,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import Icon from "../Icon/Icon";
 
 interface ButtonProps {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "danger";
   pill?: boolean;
   icon?: string;
   children?: ReactNode;
