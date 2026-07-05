@@ -206,6 +206,40 @@ input {
   padding: 28px 28px 120px;
 }
 
+.backBtn {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-default);
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px 6px 9px;
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.backBtn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--ink-1);
+}
+
+.backBtnIcon {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.backBtn:hover .backBtnIcon {
+  transform: translateX(-2px);
+}
+
 .toast-stack {
   position: fixed;
   left: 50%;
@@ -266,6 +300,23 @@ input {
   }
 }
 
+.pm-link {
+  color: var(--pm-green);
+  text-decoration: none;
+}
+
+.pm-link:visited {
+  background: var(--bg-surface);
+}
+
+.pm-link:hover {
+  background: var(--bg-surface);
+}
+
+.pm-link:active {
+  background: var(--bg-surface);
+}
+
 .pm-btn {
   display: inline-flex;
   align-items: center;
@@ -321,18 +372,6 @@ input {
 .pm-btn--primary:active {
   background: var(--pm-green-press);
   border-color: var(--pm-green-press);
-}
-
-.pm-btn--ghost {
-  border-color: transparent;
-  color: var(--ink-3);
-  padding: 6px 10px;
-}
-
-.pm-btn--ghost:hover {
-  color: var(--ink-1);
-  background: var(--bg-surface);
-  border-color: transparent;
 }
 
 .pm-btn--danger {

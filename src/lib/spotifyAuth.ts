@@ -93,14 +93,14 @@ export const refreshAccessToken = async (): Promise<string | null> => {
     return null;
   }
 
-  // Spotify may rotate the refresh token — always store the latest
+  // Spotify may rotate the refresh token
   storeTokens(data);
   return data.access_token;
 };
 
 /**
  * Exchange an authorization code + PKCE verifier for an access token.
- * Throws on network failure, non-2xx response, or a malformed body —
+ * Throws on network failure, non-2xx response, or a malformed body
  * the caller treats any throw the same as a failed sign-in.
  */
 export const exchangeCodeForToken = async (

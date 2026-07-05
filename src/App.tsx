@@ -25,6 +25,7 @@ import {
 import type { SpotifyResponse } from "./lib/spotifyApi";
 import { playbackPlay, playbackNext, playbackPrev } from "./lib/playbackApi";
 import { removePlaylist } from "./lib/playlistOperations";
+import { DEMO_PLAYLISTS, DEMO_PLAYLIST_ITEMS } from "./lib/demoData";
 import { useSpotifyPlayer } from "./hooks/useSpotifyPlayer";
 import { useToast } from "./contexts/ToastContext/ToastContext";
 import { useUser } from "./contexts/UserContext/UserContext";
@@ -46,6 +47,7 @@ const PLAYLISTS_LIMIT = 50;
 function PlaylistDetailRoute({
   playlists,
   loadingPlaylists,
+  demoMode,
   onBack,
   onRename,
   onTracksLoad,
@@ -56,6 +58,7 @@ function PlaylistDetailRoute({
 }: {
   playlists: Playlist[];
   loadingPlaylists: boolean;
+  demoMode: boolean;
   onBack: () => void;
   onRename: (id: string, name: string) => void;
   onTracksLoad: (tracks: SpotifyTrack[]) => void;
@@ -103,18 +106,29 @@ function PlaylistDetailRoute({
     setNextUrl(null);
     setLoadMoreError(false);
     setTracksForbidden(false);
+    // Demo mode: serve the placeholder tracks instead of hitting the API
+    // (which would 403 for an unregistered user).
+    if (demoMode) {
+      const demoItems = DEMO_PLAYLIST_ITEMS[id] ?? [];
+      setLoadingItems(false);
+      applyPage(
+        { items: demoItems, total: demoItems.length, next: null },
+        false,
+      );
+      return;
+    }
     setLoadingItems(true);
     getPlaylistWithTracks(id).then((result) => {
       setLoadingItems(false);
       if (result.error === PLAYLIST_TRACKS_FORBIDDEN) {
         setTracksForbidden(true);
-      } else if (result.data?.items) {
+      } else if (result.data?.items && "next" in result.data.items) {
         applyPage(result.data.items, false);
       } else if (result.error) {
         pushError(result.error);
       }
     });
-  }, [id, loadingPlaylists, playlistId, applyPage, pushError]);
+  }, [id, loadingPlaylists, playlistId, demoMode, applyPage, pushError]);
 
   const loadMore = useCallback(async () => {
     if (!nextUrl || loadingMore) return;
@@ -144,6 +158,7 @@ function PlaylistDetailRoute({
   return (
     <PlaylistDetailScreen
       playlist={playlist}
+      demoMode={demoMode}
       onBack={onBack}
       onRename={(name) => onRename(playlist.id, name)}
       items={playlistItems}
@@ -183,6 +198,10 @@ function App() {
     undefined,
   );
   const [playbackActionError, setPlaybackActionError] = useState(false);
+  // Per-page demo toggles — enabling one page's sample data doesn't enable the
+  // other's. Each page shows its own 403 prompt until its button is clicked.
+  const [demoPlaylists, setDemoPlaylists] = useState(false);
+  const [demoProfile, setDemoProfile] = useState(false);
   const sessionFetchedRef = useRef(false);
   const { pushToast, pushError } = useToast();
   // Suppress the raw APP_CONFIG_ERROR sentinel — SpotifyApiContext already shows the human-readable message
@@ -194,6 +213,25 @@ function App() {
   );
   const { user, hasToken, callbackError, login, logout, fetchUser } = useUser();
   const { apiFetch, appConfigError } = useSpotifyApi();
+
+  // "Not registered" 403: OAuth succeeds but /me fails, so we're authenticated
+  // yet have no user profile. Surfaces the demo-fallback prompt on the pages.
+  const notRegistered =
+    hasToken && !user && !appConfigError && !loadingPlaylists;
+
+  // With the playlists demo enabled the live playlists/tracks are replaced by
+  // placeholder data.
+  const effectivePlaylists = demoPlaylists ? DEMO_PLAYLISTS : playlists;
+  const effectivePlaylistsTotal = demoPlaylists
+    ? DEMO_PLAYLISTS.length
+    : playlistsTotal;
+
+  // Demo preview is read-only — block writes that would 403 for the visitor.
+  const blockedInDemo = useCallback(() => {
+    if (!demoPlaylists) return false;
+    pushToast("Demo: Changes are not saved.");
+    return true;
+  }, [demoPlaylists, pushToast]);
   const {
     deviceId,
     playerState,
@@ -215,6 +253,7 @@ function App() {
       const data = await apiFetch<SpotifyPage<Playlist>>(
         `/me/playlists?limit=${PLAYLISTS_LIMIT}&offset=${offset}`,
       );
+
       setPlaylists(data?.items ?? []);
       setPlaylistsTotal(data?.total ?? 0);
       setPlaylistsOffset(offset);
@@ -237,6 +276,7 @@ function App() {
   const handleBack = () => navigate("/");
 
   const handleCreatePlaylist = async () => {
+    if (blockedInDemo()) return;
     const result = await createPlaylistOnSpotify("New playlist");
     if (result.data) {
       setPlaylists((prev) => [result.data!, ...prev]);
@@ -246,6 +286,7 @@ function App() {
   };
 
   const handleDeletePlaylist = async (id: string) => {
+    if (blockedInDemo()) return;
     const playlist = playlists.find((p) => p.id === id);
     if (!playlist) return;
     setPlaylists((prev) => removePlaylist(prev, id));
@@ -258,6 +299,7 @@ function App() {
   };
 
   const handleRenamePlaylist = async (id: string, name: string) => {
+    if (blockedInDemo()) return;
     setPlaylists((prev) => prev.map((p) => (p.id === id ? { ...p, name } : p)));
     const result = await updatePlaylistDetails(id, { name });
     if (result.error) pushApiError(result.error);
@@ -292,30 +334,34 @@ function App() {
     }
   }, [hasToken]);
 
-  // Natural end-of-track advance (or an external Next/Prev) isn't driven by
-  // our own handlers, so currentIndex would otherwise go stale — this only
-  // reacts when the SDK reports a genuinely different track (not on every
-  // render), so it doesn't fight the optimistic index set by handlePlay
-  // before the SDK has caught up. If the live track can't be found at all
-  // (shuffle/autoplay picked something outside the currently loaded page,
-  // or a different device took over), clear the highlight rather than
-  // leaving a stale, now-wrong row marked current.
-  //
-  // Matched by name+artist rather than id: Spotify's track relinking can
-  // report a different id for the same song (regionally-equivalent
-  // substitute), so comparing ids between the Web API list and the SDK's
-  // live track is unreliable — the name/artist stay the same either way.
+  // Github pages is static pages so refresh will redirect to homepage so no 404 errors
+  useEffect(() => {
+    const hostname = window.location.hostname;
+    const isLocalhost =
+      hostname === "localhost" ||
+      hostname === "::1" ||
+      hostname === "127.0.0.1" ||
+      /^127\./.test(hostname);
+
+    if (location.pathname !== "/" && !hasToken && !isLocalhost) {
+      navigate("/");
+    }
+  }, [location.pathname, hasToken, navigate]);
+
   useEffect(() => {
     const liveTrack = playerState.currentTrack;
     if (!liveTrack) return;
-    const keyOf = (t: { name: string; artists: { name: string }[] } | undefined) =>
-      t && `${t.name}::${t.artists[0]?.name ?? ""}`;
+    const keyOf = (
+      t: { name: string; artists: { name: string }[] } | undefined,
+    ) => t && `${t.name}::${t.artists[0]?.name ?? ""}`;
     const liveKey = keyOf(liveTrack);
     setCurrentIndex((prevIndex) => {
       if (prevIndex === undefined) return prevIndex;
       if (keyOf(nowPlayingTracks[prevIndex]) === liveKey) return prevIndex;
-      if (keyOf(nowPlayingTracks[prevIndex + 1]) === liveKey) return prevIndex + 1;
-      if (keyOf(nowPlayingTracks[prevIndex - 1]) === liveKey) return prevIndex - 1;
+      if (keyOf(nowPlayingTracks[prevIndex + 1]) === liveKey)
+        return prevIndex + 1;
+      if (keyOf(nowPlayingTracks[prevIndex - 1]) === liveKey)
+        return prevIndex - 1;
       const found = nowPlayingTracks.findIndex((t) => keyOf(t) === liveKey);
       return found === -1 ? undefined : found;
     });
@@ -428,14 +474,17 @@ function App() {
               element={
                 <PlaylistsScreen
                   loading={loadingPlaylists}
-                  playlists={playlists}
-                  total={playlistsTotal}
+                  playlists={effectivePlaylists}
+                  total={effectivePlaylistsTotal}
                   offset={playlistsOffset}
                   onOpen={handleOpenPlaylist}
                   onCreate={handleCreatePlaylist}
                   onDelete={handleDeletePlaylist}
                   onNextPage={handleNextPage}
                   onPrevPage={handlePrevPage}
+                  notRegistered={notRegistered}
+                  demoMode={demoPlaylists}
+                  onLoadDemo={() => setDemoPlaylists(true)}
                 />
               }
             />
@@ -444,8 +493,9 @@ function App() {
               path="/playlists/:id"
               element={
                 <PlaylistDetailRoute
-                  playlists={playlists}
+                  playlists={effectivePlaylists}
                   loadingPlaylists={loadingPlaylists}
+                  demoMode={demoPlaylists}
                   onBack={handleBack}
                   onRename={handleRenamePlaylist}
                   onTracksLoad={setNowPlayingTracks}
@@ -458,7 +508,15 @@ function App() {
             />
             <Route
               path="/profile"
-              element={<ProfileScreen onBack={handleBack} onLogout={logout} />}
+              element={
+                <ProfileScreen
+                  onBack={handleBack}
+                  onLogout={logout}
+                  notRegistered={notRegistered}
+                  demoMode={demoProfile}
+                  onLoadDemo={() => setDemoProfile(true)}
+                />
+              }
             />
             <Route
               path="/privacy"
@@ -476,6 +534,7 @@ function App() {
           isPlaying={isPlaying}
           position={playerState.position}
           hasError={playbackError || playbackActionError}
+          demoMode={demoPlaylists}
           onTogglePlay={togglePlay}
           onPrev={handlePrev}
           onNext={handleNext}

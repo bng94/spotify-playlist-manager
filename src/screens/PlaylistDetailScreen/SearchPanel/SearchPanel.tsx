@@ -4,9 +4,11 @@ import { searchTracks } from "../../../lib/spotifyApi";
 import { useToast } from "../../../contexts/ToastContext/ToastContext";
 import IconButton from "../../../components/IconButton/IconButton";
 import styles from "./SearchPanel.module.css";
+import { ALL_DEMO_TRACKS } from "../../../lib/demoData";
 
 interface SearchPanelProps {
   open: boolean;
+  demoMode?: boolean;
   playlistName: string;
   existingIds: Set<string>;
   onAdd: (track: SpotifyTrack) => void;
@@ -15,6 +17,7 @@ interface SearchPanelProps {
 
 const SearchPanel = ({
   open,
+  demoMode,
   playlistName,
   existingIds,
   onAdd,
@@ -34,6 +37,15 @@ const SearchPanel = ({
     let cancelled = false;
     const timer = setTimeout(async () => {
       setLoadingResults(true);
+      if (demoMode) {
+        setResults(
+          ALL_DEMO_TRACKS.filter((t) =>
+            t.name.toLowerCase().includes(query.toLowerCase()),
+          ),
+        );
+        setLoadingResults(false);
+        return;
+      }
       const result = await searchTracks(query);
       if (cancelled) return;
       setLoadingResults(false);

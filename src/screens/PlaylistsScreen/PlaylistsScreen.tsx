@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Playlist } from "../../types";
 import Button from "../../components/Button/Button";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import DemoNotice from "../../components/DemoNotice/DemoNotice";
 import PageHeader from "../../components/PageHeader/PageHeader";
 import PlaylistCard from "./PlaylistCard/PlaylistCard";
 import styles from "./PlaylistsScreen.module.css";
@@ -16,6 +17,9 @@ interface PlaylistsScreenProps {
   onDelete: (id: string) => void;
   onNextPage: () => void;
   onPrevPage: () => void;
+  notRegistered: boolean;
+  demoMode: boolean;
+  onLoadDemo: () => void;
 }
 
 const PlaylistsScreen = ({
@@ -28,11 +32,16 @@ const PlaylistsScreen = ({
   onDelete,
   onNextPage,
   onPrevPage,
+  notRegistered,
+  demoMode,
+  onLoadDemo,
 }: PlaylistsScreenProps) => {
   const [pendingDelete, setPendingDelete] = useState<Playlist | null>(null);
   const hasPrev = offset > 0;
   const hasNext = offset + playlists.length < total;
   const showPagination = total > playlists.length || offset > 0;
+  // Unregistered visitor who hasn't loaded the sample data yet.
+  const showDemoPrompt = notRegistered && !demoMode;
 
   return (
     <div>
@@ -44,13 +53,13 @@ const PlaylistsScreen = ({
             variant="primary"
             icon="plus"
             onClick={onCreate}
-            disabled={loading}
+            disabled={loading || notRegistered}
           >
             New playlist
           </Button>
         }
       >
-        {!loading && (
+        {!loading && !showDemoPrompt && (
           <div className={styles.count}>
             {showPagination
               ? `${offset + 1}–${offset + playlists.length} of ${total} playlists`
@@ -65,6 +74,8 @@ const PlaylistsScreen = ({
             <div key={i} className={`${styles.skeletonRow} pm-skeleton`} />
           ))}
         </div>
+      ) : showDemoPrompt ? (
+        <DemoNotice context="playlists and tracks" onLoadDemo={onLoadDemo} />
       ) : playlists.length === 0 ? (
         <div className={`pm-surface-card ${styles.empty}`}>
           <div className={styles.emptyTitle}>No playlists.</div>
@@ -106,12 +117,13 @@ const PlaylistsScreen = ({
           message={
             <>
               Are you sure you want to delete{" "}
-              <strong>"{pendingDelete.name}"</strong>? You can recover it
-              within 90 days at{" "}
+              <strong>"{pendingDelete.name}"</strong>? You can recover it within
+              90 days at{" "}
               <a
                 href="https://www.spotify.com/us/account/recover-playlists/"
                 target="_blank"
                 rel="noreferrer"
+                className={`pm-link`}
               >
                 spotify.com/account/recover-playlists
               </a>

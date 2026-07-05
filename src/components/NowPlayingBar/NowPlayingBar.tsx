@@ -12,6 +12,8 @@ interface NowPlayingBarProps {
   position: number;
   volume: number;
   hasError: boolean;
+  /** Sample-preview mode: playback can't run, so show a link to Spotify. */
+  demoMode?: boolean;
   onTogglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -33,6 +35,7 @@ const NowPlayingBar = ({
   position,
   volume,
   hasError,
+  demoMode,
   onTogglePlay,
   onPrev,
   onNext,
@@ -54,6 +57,43 @@ const NowPlayingBar = ({
   const secondaryLine = playlistName
     ? `${track.album.name} • ${playlistName}`
     : track.album.name;
+
+  // Sample preview: no real playback is possible, so instead of the transport
+  // bar show the selected song with a single "Play song on Spotify" link.
+  if (demoMode) {
+    return (
+      <div className={styles.dock}>
+        <div className={styles.demoBar}>
+          <div className={styles.trackInfo}>
+            {albumArt && !artFailed && (
+              <img
+                src={albumArt}
+                alt=""
+                className={styles.albumArt}
+                onError={handleArtError}
+              />
+            )}
+            <div className={styles.trackMeta}>
+              <div className={`${styles.trackTitle} pm-truncate`}>
+                {track.name} <span className={styles.sep}>•</span> {artists}
+              </div>
+              <div className={`${styles.trackArtist} pm-truncate`}>
+                {secondaryLine}
+              </div>
+            </div>
+          </div>
+          <a
+            href={trackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`pm-btn pm-btn--primary pm-btn--pill ${styles.demoPlayBtn}`}
+          >
+            Play song on Spotify
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   // Try the native app first (spotify: URI opens the installed desktop or
   // mobile app). On phones/tablets, if nothing takes over within ~1.2s, fall
