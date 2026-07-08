@@ -1,22 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Playlist, PlaylistItem, SpotifyTrack } from "../../types";
+import type { Playlist, PlaylistItem, SpotifyTrack } from "@/types";
 import {
   removePlaylistTracks,
   addTracksToPlaylist,
-} from "../../lib/spotifyApi";
+} from "@/lib/spotifyApi";
 import {
   removeTracksFromList,
   addTrackToList,
-} from "../../lib/playlistOperations";
-import { useToast } from "../../contexts/ToastContext/ToastContext";
-import Button from "../../components/Button/Button";
-import Checkbox from "../../components/Checkbox/Checkbox";
-import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import PlaylistArt from "../../components/PlaylistArt/PlaylistArt";
+} from "@/lib/playlistOperations";
+import { useToast } from "@/contexts/ToastContext/ToastContext";
+import Button from "@/components/Button/Button";
+import Checkbox from "@/components/Checkbox/Checkbox";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
+import PlaylistArt from "@/components/PlaylistArt/PlaylistArt";
 import TrackRow from "./TrackRow/TrackRow";
 import SearchPanel from "./SearchPanel/SearchPanel";
 import styles from "./PlaylistDetailScreen.module.css";
-import BackPlaylistButton from "../../components/Button/BackPlaylistButton";
+import BackPlaylistButton from "@/components/Button/BackPlaylistButton";
 
 interface PlaylistDetailScreenProps {
   playlist: Playlist;

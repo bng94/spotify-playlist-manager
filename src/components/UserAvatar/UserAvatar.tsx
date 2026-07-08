@@ -1,4 +1,4 @@
-import { useImageFallback } from "../../hooks/useImageFallback";
+import useImageFallback from "@/hooks/useImageFallback";
 import styles from "./UserAvatar.module.css";
 
 const getInitials = (name: string) =>

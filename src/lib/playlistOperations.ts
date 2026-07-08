@@ -1,4 +1,4 @@
-import type { Playlist, PlaylistItem } from "../types";
+import type { Playlist, PlaylistItem } from "@/types";
 
 export const formatDuration = (ms: number): string => {
   const s = Math.floor(ms / 1000);

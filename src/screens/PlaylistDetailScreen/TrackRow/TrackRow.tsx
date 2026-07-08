@@ -1,10 +1,10 @@
-import type { PlaylistItem } from "../../../types";
-import { formatDuration } from "../../../lib/playlistOperations";
-import { useImageFallback } from "../../../hooks/useImageFallback";
-import Checkbox from "../../../components/Checkbox/Checkbox";
-import Icon from "../../../components/Icon/Icon";
-import SpotifyLink from "../../../components/SpotifyLink/SpotifyLink";
+import type { PlaylistItem } from "@/types";
+import { formatDuration } from "@/lib/playlistOperations";
+import Checkbox from "@/components/Checkbox/Checkbox";
+import Icon from "@/components/Icon/Icon";
+import SpotifyLink from "@/components/SpotifyLink/SpotifyLink";
 import styles from "./TrackRow.module.css";
+import useImageFallback from "@/hooks/useImageFallback";
 
 interface TrackRowProps {
   track: PlaylistItem;

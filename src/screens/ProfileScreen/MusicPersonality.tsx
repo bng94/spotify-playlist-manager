@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type {
   MusicPersonality as Personality,
   Slice,
-} from "../../lib/musicPersonality";
+} from "@/lib/musicPersonality";
 import styles from "./MusicPersonality.module.css";
 
 interface MusicPersonalityProps {

@@ -1,5 +1,5 @@
 import type { CSSProperties, MouseEvent } from "react";
-import Icon from "../Icon/Icon";
+import Icon from "@/components/Icon/Icon";
 import styles from "./IconButton.module.css";
 
 interface IconButtonProps {

@@ -1,4 +1,4 @@
-import type { SpotifyTrack, TopArtist } from "../types";
+import type { SpotifyTrack, TopArtist } from "@/types";
 
 // ===========================================================================
 // Music personality — a factual, client-side "listening analysis".

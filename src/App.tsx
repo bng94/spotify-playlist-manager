@@ -26,7 +26,6 @@ import type { SpotifyResponse } from "./lib/spotifyApi";
 import { playbackPlay, playbackNext, playbackPrev } from "./lib/playbackApi";
 import { removePlaylist } from "./lib/playlistOperations";
 import { DEMO_PLAYLISTS, DEMO_PLAYLIST_ITEMS } from "./lib/demoData";
-import { useSpotifyPlayer } from "./hooks/useSpotifyPlayer";
 import { useToast } from "./contexts/ToastContext/ToastContext";
 import { useUser } from "./contexts/UserContext/UserContext";
 import { useSpotifyApi } from "./contexts/SpotifyApiContext/SpotifyApiContext";
@@ -40,11 +39,12 @@ import PlaylistDetailScreen from "./screens/PlaylistDetailScreen/PlaylistDetailS
 import ProfileScreen from "./screens/ProfileScreen/ProfileScreen";
 import PrivacyScreen from "./screens/PrivacyScreen/PrivacyScreen";
 import AppConfigErrorScreen from "./screens/AppConfigErrorScreen/AppConfigErrorScreen";
+import useSpotifyPlayer from "./hooks/useSpotifyPlayer";
 
 const PLAYLISTS_LIMIT = 50;
 
 // Separate component so it can call useParams() for the :id segment
-function PlaylistDetailRoute({
+const PlaylistDetailRoute = ({
   playlists,
   loadingPlaylists,
   demoMode,
@@ -66,7 +66,7 @@ function PlaylistDetailRoute({
   currentTrackId: string;
   currentIndex: number | undefined;
   isPaused: boolean;
-}) {
+}) => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { pushError } = useToast();
@@ -175,9 +175,9 @@ function PlaylistDetailRoute({
       tracksForbidden={tracksForbidden}
     />
   );
-}
+};
 
-function App() {
+const App = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -545,6 +545,6 @@ function App() {
       )}
     </div>
   );
-}
+};
 
 export default App;

@@ -1,5 +1,5 @@
-import Button from "../../components/Button/Button";
-import PageHeader from "../../components/PageHeader/PageHeader";
+import Button from "@/components/Button/Button";
+import PageHeader from "@/components/PageHeader/PageHeader";
 import styles from "./PrivacyScreen.module.css";
 
 interface PrivacyScreenProps {

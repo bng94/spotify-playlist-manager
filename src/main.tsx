@@ -2,10 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './globals.css'
-import App from './App.tsx'
-import ToastProvider from './contexts/ToastContext/ToastContext'
-import UserProvider from './contexts/UserContext/UserContext'
-import SpotifyApiProvider from './contexts/SpotifyApiContext/SpotifyApiContext'
+import App from './App.tsx';
+import ToastProvider from './contexts/ToastContext/ToastContext';
+import UserProvider from './contexts/UserContext/UserContext';
+import SpotifyApiProvider from './contexts/SpotifyApiContext/SpotifyApiContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

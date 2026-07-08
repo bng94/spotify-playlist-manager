@@ -1,8 +1,8 @@
-import type { NowPlayingTrack } from "../../types";
-import { formatDuration } from "../../lib/playlistOperations";
-import { useImageFallback } from "../../hooks/useImageFallback";
-import Icon from "../Icon/Icon";
-import IconButton from "../IconButton/IconButton";
+import type { NowPlayingTrack } from "@/types";
+import { formatDuration } from "@/lib/playlistOperations";
+import useImageFallback from "@/hooks/useImageFallback";
+import Icon from "@/components/Icon/Icon";
+import IconButton from "@/components/IconButton/IconButton";
 import styles from "./NowPlayingBar.module.css";
 
 interface NowPlayingBarProps {

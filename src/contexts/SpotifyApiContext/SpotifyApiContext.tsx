@@ -6,9 +6,9 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
-import { spotifyFetch, APP_CONFIG_ERROR } from "../../lib/spotifyApi";
-import { useToast } from "../ToastContext/ToastContext";
-import { useUser } from "../UserContext/UserContext";
+import { spotifyFetch, APP_CONFIG_ERROR } from "@/lib/spotifyApi";
+import { useToast } from "@/contexts/ToastContext/ToastContext";
+import { useUser } from "@/contexts/UserContext/UserContext";
 
 interface SpotifyApiContextValue {
   apiFetch: <T>(path: string) => Promise<T | null>;

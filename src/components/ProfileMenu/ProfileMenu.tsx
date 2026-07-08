@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Icon from "../Icon/Icon";
-import UserAvatar from "../UserAvatar/UserAvatar";
-import { useUser } from "../../contexts/UserContext/UserContext";
+import Icon from "@/components/Icon/Icon";
+import UserAvatar from "@/components/UserAvatar/UserAvatar";
+import { useUser } from "@/contexts/UserContext/UserContext";
 import styles from "./ProfileMenu.module.css";
 
 interface ProfileMenuProps {

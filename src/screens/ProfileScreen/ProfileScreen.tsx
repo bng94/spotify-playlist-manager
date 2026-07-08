@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import Button from "../../components/Button/Button";
-import DemoNotice from "../../components/DemoNotice/DemoNotice";
-import PageHeader from "../../components/PageHeader/PageHeader";
-import UserAvatar from "../../components/UserAvatar/UserAvatar";
-import { useUser } from "../../contexts/UserContext/UserContext";
+import Button from "@/components/Button/Button";
+import DemoNotice from "@/components/DemoNotice/DemoNotice";
+import PageHeader from "@/components/PageHeader/PageHeader";
+import UserAvatar from "@/components/UserAvatar/UserAvatar";
+import { useUser } from "@/contexts/UserContext/UserContext";
 import {
   getTopArtists,
   getTopTracks,
   getRecentlyPlayed,
   spotifyFetch,
-} from "../../lib/spotifyApi";
+} from "@/lib/spotifyApi";
 import {
   DEMO_USER,
   DEMO_TOP_ARTISTS,
@@ -17,17 +17,17 @@ import {
   DEMO_RECENT_TRACKS,
   DEMO_FOLLOWING_COUNT,
   DEMO_PLAYLISTS_COUNT,
-} from "../../lib/demoData";
-import type { TopArtist, SpotifyTrack, RecentlyPlayedItem } from "../../types";
+} from "@/lib/demoData";
+import type { TopArtist, SpotifyTrack, RecentlyPlayedItem } from "@/types";
 import TopItemsModal from "./TopItemsModal";
 import RecentlyPlayedModal from "./RecentlyPlayedModal";
 import MusicPersonality from "./MusicPersonality";
 import {
   analyzePersonality,
   DEMO_MUSIC_PERSONALITY,
-} from "../../lib/musicPersonality";
+} from "@/lib/musicPersonality";
 import styles from "./ProfileScreen.module.css";
-import BackPlaylistButton from "../../components/Button/BackPlaylistButton";
+import BackPlaylistButton from "@/components/Button/BackPlaylistButton";
 
 interface ProfileScreenProps {
   onBack: () => void;

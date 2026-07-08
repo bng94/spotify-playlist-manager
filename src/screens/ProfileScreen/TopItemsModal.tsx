@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { getTopArtists, getTopTracks } from "../../lib/spotifyApi";
-import type { TimeRange } from "../../lib/spotifyApi";
-import type { TopArtist, SpotifyTrack } from "../../types";
-import Icon from "../../components/Icon/Icon";
+import { getTopArtists, getTopTracks } from "@/lib/spotifyApi";
+import type { TimeRange } from "@/lib/spotifyApi";
+import type { TopArtist, SpotifyTrack } from "@/types";
+import Icon from "@/components/Icon/Icon";
 import styles from "./TopItemsModal.module.css";
-import { DEMO_TOP_ARTISTS, DEMO_TOP_TRACKS } from "../../lib/demoData";
+import { DEMO_TOP_ARTISTS, DEMO_TOP_TRACKS } from "@/lib/demoData";
 
 const TIME_RANGES: { key: TimeRange; label: string }[] = [
   { key: "long_term", label: "All Time" },
@@ -98,7 +98,7 @@ const TrackRow = ({ item, rank }: { item: SpotifyTrack; rank: number }) => {
   );
 };
 
-function TopItemsModal({ type, demoMode, onClose }: TopItemsModalProps) {
+const TopItemsModal = ({ type, demoMode, onClose }: TopItemsModalProps) => {
   const [activeTab, setActiveTab] = useState<TimeRange>("long_term");
   const [cache, setCache] = useState<TabCache>(initialCache);
 
@@ -209,6 +209,6 @@ function TopItemsModal({ type, demoMode, onClose }: TopItemsModalProps) {
       </div>
     </div>
   );
-}
+};
 
 export default TopItemsModal;

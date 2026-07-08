@@ -4,7 +4,7 @@ import type {
   SpotifyTrack,
   SpotifyUser,
   TopArtist,
-} from "../types";
+} from "@/types";
 
 /**
  * ======================

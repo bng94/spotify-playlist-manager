@@ -1,5 +1,5 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import Icon from "../Icon/Icon";
+import Icon from "@/components/Icon/Icon";
 
 interface ButtonProps {
   variant?: "primary" | "secondary" | "danger";
