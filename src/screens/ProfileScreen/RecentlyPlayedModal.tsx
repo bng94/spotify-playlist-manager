@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { SpotifyTrack } from "../../types";
-import Icon from "../../components/Icon/Icon";
+import type { SpotifyTrack } from "@/types";
+import Icon from "@/components/Icon/Icon";
 import styles from "./TopItemsModal.module.css";
 
 interface RecentlyPlayedModalProps {
@@ -9,7 +9,7 @@ interface RecentlyPlayedModalProps {
   onClose: () => void;
 }
 
-function RecentlyPlayedModal({ tracks, onClose }: RecentlyPlayedModalProps) {
+const RecentlyPlayedModal = ({ tracks, onClose }: RecentlyPlayedModalProps) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -81,6 +81,6 @@ function RecentlyPlayedModal({ tracks, onClose }: RecentlyPlayedModalProps) {
       </div>
     </div>
   );
-}
+};
 
 export default RecentlyPlayedModal;

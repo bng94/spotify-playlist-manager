@@ -1,7 +1,7 @@
-import type { Playlist } from "../../../types";
-import PlaylistArt from "../../../components/PlaylistArt/PlaylistArt";
-import IconButton from "../../../components/IconButton/IconButton";
-import SpotifyLink from "../../../components/SpotifyLink/SpotifyLink";
+import type { Playlist } from "@/types";
+import PlaylistArt from "@/components/PlaylistArt/PlaylistArt";
+import IconButton from "@/components/IconButton/IconButton";
+import SpotifyLink from "@/components/SpotifyLink/SpotifyLink";
 import styles from "./PlaylistCard.module.css";
 
 interface PlaylistCardProps {

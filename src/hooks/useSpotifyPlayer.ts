@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { refreshAccessToken } from "../lib/spotifyAuth";
-import type { NowPlayingTrack } from "../types";
+import { refreshAccessToken } from "@/lib/spotifyAuth";
+import type { NowPlayingTrack } from "@/types";
 
 interface SpotifyPlayerState {
   isPaused: boolean;
@@ -8,10 +8,10 @@ interface SpotifyPlayerState {
   position: number;
 }
 
-export function useSpotifyPlayer(
+const useSpotifyPlayer = (
   enabled: boolean,
   onError?: (msg: string) => void,
-) {
+) => {
   const playerRef = useRef<Spotify.Player | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [playbackError, setPlaybackError] = useState(false);
@@ -173,4 +173,6 @@ export function useSpotifyPlayer(
     volume,
     setPlayerVolume,
   };
-}
+};
+
+export default useSpotifyPlayer;

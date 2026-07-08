@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import Button from "../../components/Button/Button";
-import DemoNotice from "../../components/DemoNotice/DemoNotice";
-import PageHeader from "../../components/PageHeader/PageHeader";
-import UserAvatar from "../../components/UserAvatar/UserAvatar";
-import { useUser } from "../../contexts/UserContext/UserContext";
+import Button from "@/components/Button/Button";
+import DemoNotice from "@/components/DemoNotice/DemoNotice";
+import PageHeader from "@/components/PageHeader/PageHeader";
+import UserAvatar from "@/components/UserAvatar/UserAvatar";
+import { useUser } from "@/contexts/UserContext/UserContext";
 import {
   getTopArtists,
   getTopTracks,
   getRecentlyPlayed,
   spotifyFetch,
-} from "../../lib/spotifyApi";
+} from "@/lib/spotifyApi";
 import {
   DEMO_USER,
   DEMO_TOP_ARTISTS,
@@ -17,12 +17,17 @@ import {
   DEMO_RECENT_TRACKS,
   DEMO_FOLLOWING_COUNT,
   DEMO_PLAYLISTS_COUNT,
-} from "../../lib/demoData";
-import type { TopArtist, SpotifyTrack, RecentlyPlayedItem } from "../../types";
+} from "@/lib/demoData";
+import type { TopArtist, SpotifyTrack, RecentlyPlayedItem } from "@/types";
 import TopItemsModal from "./TopItemsModal";
 import RecentlyPlayedModal from "./RecentlyPlayedModal";
+import MusicPersonality from "./MusicPersonality";
+import {
+  analyzePersonality,
+  DEMO_MUSIC_PERSONALITY,
+} from "@/lib/musicPersonality";
 import styles from "./ProfileScreen.module.css";
-import BackPlaylistButton from "../../components/Button/BackPlaylistButton";
+import BackPlaylistButton from "@/components/Button/BackPlaylistButton";
 
 interface ProfileScreenProps {
   onBack: () => void;
@@ -42,6 +47,18 @@ const dedupeRecent = (items: RecentlyPlayedItem[]): SpotifyTrack[] => {
     seen.add(track.id);
     out.push(track);
     if (out.length === 10) break;
+  }
+  return out;
+};
+
+// Merge track lists, keeping the first occurrence of each id.
+const dedupeById = (tracks: SpotifyTrack[]): SpotifyTrack[] => {
+  const seen = new Set<string>();
+  const out: SpotifyTrack[] = [];
+  for (const t of tracks) {
+    if (seen.has(t.id)) continue;
+    seen.add(t.id);
+    out.push(t);
   }
   return out;
 };
@@ -77,44 +94,69 @@ const ProfileScreen = ({
   const [loadingTopItems, setLoadingTopItems] = useState(true);
   const [followingCount, setFollowingCount] = useState<number | null>(null);
   const [playlistsCount, setPlaylistsCount] = useState<number | null>(null);
+  const [personality, setPersonality] =
+    useState<ReturnType<typeof analyzePersonality>>(null);
+  const [analyzing, setAnalyzing] = useState(true);
 
   const [showArtistsModal, setShowArtistsModal] = useState(false);
   const [showTracksModal, setShowTracksModal] = useState(false);
   const [showRecentModal, setShowRecentModal] = useState(false);
 
   useEffect(() => {
-    // Demo mode: use placeholder top items instead of hitting the API.
+    // Demo mode: use placeholder data instead of hitting the API.
     if (demoMode) {
       setTopArtists(DEMO_TOP_ARTISTS);
       setTopTracks(DEMO_TOP_TRACKS);
       setRecentTracks(DEMO_RECENT_TRACKS);
       setFollowingCount(DEMO_FOLLOWING_COUNT);
       setPlaylistsCount(DEMO_PLAYLISTS_COUNT);
+      // Report the demo's real, deduped volume rather than the constant's
+      // hand-typed numbers, so the footnote can't drift from what's shown.
+      setPersonality({
+        ...DEMO_MUSIC_PERSONALITY,
+        artistCount: DEMO_TOP_ARTISTS.length,
+        trackCount: dedupeById([...DEMO_TOP_TRACKS, ...DEMO_RECENT_TRACKS])
+          .length,
+      });
       setLoadingTopItems(false);
+      setAnalyzing(false);
       return;
     }
     let cancelled = false;
     (async () => {
       setLoadingTopItems(true);
+      setAnalyzing(true);
       const [artistsRes, tracksRes, recentRes, followingRes, playlistsRes] =
         await Promise.all([
-          getTopArtists("long_term", 3),
-          getTopTracks("long_term", 3),
-          // Pull extra history so de-duping still yields a full list of 10.
+          // Larger samples so the analysis has genre / release-year signal;
+          // the Top Picks preview still slices 3.
+          getTopArtists("long_term", 50),
+          getTopTracks("long_term", 50),
           getRecentlyPlayed(50),
           spotifyFetch<{ artists: { total: number } }>(
             "/me/following?type=artist&limit=1",
           ),
           spotifyFetch<{ total: number }>("/me/playlists?limit=1"),
         ]);
-      if (!cancelled) {
-        setTopArtists(artistsRes.data?.items ?? []);
-        setTopTracks(tracksRes.data?.items ?? []);
-        setRecentTracks(dedupeRecent(recentRes.data?.items ?? []));
-        setFollowingCount(followingRes.data?.artists.total ?? null);
-        setPlaylistsCount(playlistsRes.data?.total ?? null);
-        setLoadingTopItems(false);
-      }
+      if (cancelled) return;
+      const artists = artistsRes.data?.items ?? [];
+      const tracks = tracksRes.data?.items ?? [];
+      const recent = dedupeRecent(recentRes.data?.items ?? []);
+      setTopArtists(artists);
+      setTopTracks(tracks);
+      setRecentTracks(recent);
+      setFollowingCount(followingRes.data?.artists.total ?? null);
+      setPlaylistsCount(playlistsRes.data?.total ?? null);
+      setLoadingTopItems(false);
+
+      // Genres come from /me/top/artists (Spotify's batch /artists endpoint is
+      // 403 for this app, and artist genres are increasingly empty anyway);
+      // eras/stats come from the tracks — so the card degrades to whatever's
+      // available rather than disappearing.
+      setPersonality(
+        analyzePersonality(artists, dedupeById([...tracks, ...recent])),
+      );
+      setAnalyzing(false);
     })();
     return () => {
       cancelled = true;
@@ -288,60 +330,64 @@ const ProfileScreen = ({
 
         <div className={styles.topSection}>
           <div className={`pm-overline-section ${styles.topSectionLabel}`}>
-            Recently Played
+            Listening
           </div>
 
-          <div className={`pm-surface-card ${styles.topColumn}`}>
-            <div className={styles.topColumnHead}>
-              <span className={styles.topColumnLabel}>Last played</span>
-              <Button
-                variant="secondary"
-                pill
-                disabled={loadingTopItems || recentTracks.length === 0}
-                onClick={() => setShowRecentModal(true)}
-              >
-                See More
-              </Button>
-            </div>
+          <div className={styles.topColumns}>
+            <MusicPersonality personality={personality} loading={analyzing} />
 
-            {loadingTopItems ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={i}
-                  className={`${styles.topSkeletonRow} pm-skeleton`}
-                />
-              ))
-            ) : recentTracks.length === 0 ? (
-              <p className={styles.topEmpty}>Nothing played recently</p>
-            ) : (
-              recentTracks.slice(0, 3).map((t, i) => {
-                const img = t.album.images.at(-1)?.url;
-                return (
-                  <div key={`${t.id}-${i}`} className={styles.topItem}>
-                    <span className={styles.topRank}>{i + 1}</span>
-                    {img ? (
-                      <img
-                        className={`${styles.topImg} ${styles.topImgSquare}`}
-                        src={img}
-                        alt={t.name}
-                      />
-                    ) : (
-                      <div
-                        className={`${styles.topImg} ${styles.topImgSquare} ${styles.topImgFallback}`}
-                      />
-                    )}
-                    <div className={styles.topTrackInfo}>
-                      <span className={`${styles.topName} pm-truncate`}>
-                        {t.name}
-                      </span>
-                      <span className={`${styles.topSub} pm-truncate`}>
-                        {t.artists[0]?.name}
-                      </span>
+            <div className={`pm-surface-card ${styles.topColumn}`}>
+              <div className={styles.topColumnHead}>
+                <span className={styles.topColumnLabel}>Recently played</span>
+                <Button
+                  variant="secondary"
+                  pill
+                  disabled={loadingTopItems || recentTracks.length === 0}
+                  onClick={() => setShowRecentModal(true)}
+                >
+                  See More
+                </Button>
+              </div>
+
+              {loadingTopItems ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`${styles.topSkeletonRow} pm-skeleton`}
+                  />
+                ))
+              ) : recentTracks.length === 0 ? (
+                <p className={styles.topEmpty}>Nothing played recently</p>
+              ) : (
+                recentTracks.slice(0, 5).map((t, i) => {
+                  const img = t.album.images.at(-1)?.url;
+                  return (
+                    <div key={`${t.id}-${i}`} className={styles.topItem}>
+                      <span className={styles.topRank}>{i + 1}</span>
+                      {img ? (
+                        <img
+                          className={`${styles.topImg} ${styles.topImgSquare}`}
+                          src={img}
+                          alt={t.name}
+                        />
+                      ) : (
+                        <div
+                          className={`${styles.topImg} ${styles.topImgSquare} ${styles.topImgFallback}`}
+                        />
+                      )}
+                      <div className={styles.topTrackInfo}>
+                        <span className={`${styles.topName} pm-truncate`}>
+                          {t.name}
+                        </span>
+                        <span className={`${styles.topSub} pm-truncate`}>
+                          {t.artists[0]?.name}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
-import Icon from "../../components/Icon/Icon";
-import LoginScreen from "../LoginScreen/LoginScreen";
+import Icon from "@/components/Icon/Icon";
+import LoginScreen from "@/screens/LoginScreen/LoginScreen";
 import styles from "./CallbackScreen.module.css";
 
 interface CallbackScreenProps {

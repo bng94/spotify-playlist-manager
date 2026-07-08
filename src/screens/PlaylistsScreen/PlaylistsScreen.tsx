@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { Playlist } from "../../types";
-import Button from "../../components/Button/Button";
-import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import DemoNotice from "../../components/DemoNotice/DemoNotice";
-import PageHeader from "../../components/PageHeader/PageHeader";
+import type { Playlist } from "@/types";
+import Button from "@/components/Button/Button";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
+import DemoNotice from "@/components/DemoNotice/DemoNotice";
+import PageHeader from "@/components/PageHeader/PageHeader";
 import PlaylistCard from "./PlaylistCard/PlaylistCard";
 import styles from "./PlaylistsScreen.module.css";
 

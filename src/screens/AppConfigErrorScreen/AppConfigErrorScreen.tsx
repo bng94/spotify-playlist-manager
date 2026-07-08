@@ -1,4 +1,4 @@
-import Button from "../../components/Button/Button";
+import Button from "@/components/Button/Button";
 import styles from "./AppConfigErrorScreen.module.css";
 
 const CONTACT_EMAIL = "brandon.bing.ng@gmail.com";

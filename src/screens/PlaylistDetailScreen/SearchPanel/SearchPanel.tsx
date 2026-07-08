@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import type { SpotifyTrack } from "../../../types";
-import { searchTracks } from "../../../lib/spotifyApi";
-import { useToast } from "../../../contexts/ToastContext/ToastContext";
-import IconButton from "../../../components/IconButton/IconButton";
+import type { SpotifyTrack } from "@/types";
+import { searchTracks } from "@/lib/spotifyApi";
+import { useToast } from "@/contexts/ToastContext/ToastContext";
+import IconButton from "@/components/IconButton/IconButton";
 import styles from "./SearchPanel.module.css";
-import { ALL_DEMO_TRACKS } from "../../../lib/demoData";
+import { ALL_DEMO_TRACKS } from "@/lib/demoData";
 
 interface SearchPanelProps {
   open: boolean;

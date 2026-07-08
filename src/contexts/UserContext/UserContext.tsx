@@ -8,17 +8,17 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import type { SpotifyUser } from "../../types";
+import type { SpotifyUser } from "@/types";
 import {
   generateRandomString,
   generateCodeChallenge,
   validateSpotifyCallback,
   exchangeCodeForToken,
   SpotifyAuthError,
-} from "../../lib/spotifyAuth";
-import { spotifyFetch, APP_CONFIG_ERROR } from "../../lib/spotifyApi";
-import { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_URI } from "../../lib/config";
-import { useToast } from "../ToastContext/ToastContext";
+} from "@/lib/spotifyAuth";
+import { spotifyFetch, APP_CONFIG_ERROR } from "@/lib/spotifyApi";
+import { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_URI } from "@/lib/config";
+import { useToast } from "@/contexts/ToastContext/ToastContext";
 
 type UserContextValue = {
   user: SpotifyUser | null;
