@@ -7,6 +7,7 @@
 
 A React and TypeScript web application that enhances Spotify playlist management by allowing users to create, edit, organize, and bulk remove tracks from their playlists.
 
+### Why I Built This
 I frequently add songs I enjoy—or discover through Shazam—to my Spotify playlists. Over time, my playlists grew to hundreds of tracks, making them difficult to organize.
 
 Although Spotify allows playlist editing, it doesn't provide an easy way to select multiple tracks and remove them in bulk. This project uses the Spotify Web API to add those missing playlist management features.
