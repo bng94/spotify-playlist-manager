@@ -38,7 +38,7 @@ import PlaylistsScreen from "./screens/PlaylistsScreen/PlaylistsScreen";
 import PlaylistDetailScreen from "./screens/PlaylistDetailScreen/PlaylistDetailScreen";
 import ProfileScreen from "./screens/ProfileScreen/ProfileScreen";
 import PrivacyScreen from "./screens/PrivacyScreen/PrivacyScreen";
-import AppConfigErrorScreen from "./screens/AppConfigErrorScreen/AppConfigErrorScreen";
+import type { DemoReason } from "./components/DemoNotice/DemoNotice";
 import useSpotifyPlayer from "./hooks/useSpotifyPlayer";
 
 const PLAYLISTS_LIMIT = 50;
@@ -214,10 +214,19 @@ const App = () => {
   const { user, hasToken, callbackError, login, logout, fetchUser } = useUser();
   const { apiFetch, appConfigError } = useSpotifyApi();
 
-  // "Not registered" 403: OAuth succeeds but /me fails, so we're authenticated
-  // yet have no user profile. Surfaces the demo-fallback prompt on the pages.
-  const notRegistered =
-    hasToken && !user && !appConfigError && !loadingPlaylists;
+  // Why live data is unavailable, if it is — surfaces the demo-fallback prompt
+  // on the pages. Both cases are a 403 after a successful OAuth:
+  //  - "app-config": the app owner's account lost Premium, so every call fails.
+  //  - "not-registered": the visitor isn't on the Development Mode allowlist,
+  //    so /me fails and we're authenticated yet have no user profile.
+  const demoReason: DemoReason | null =
+    !hasToken || loadingPlaylists
+      ? null
+      : appConfigError
+        ? "app-config"
+        : !user
+          ? "not-registered"
+          : null;
 
   // With the playlists demo enabled the live playlists/tracks are replaced by
   // placeholder data.
@@ -465,10 +474,7 @@ const App = () => {
       </nav>
 
       <main className="app-main">
-        {appConfigError ? (
-          <AppConfigErrorScreen onLogout={logout} />
-        ) : (
-          <Routes>
+        <Routes>
             <Route
               path="/"
               element={
@@ -482,7 +488,7 @@ const App = () => {
                   onDelete={handleDeletePlaylist}
                   onNextPage={handleNextPage}
                   onPrevPage={handlePrevPage}
-                  notRegistered={notRegistered}
+                  demoReason={demoReason}
                   demoMode={demoPlaylists}
                   onLoadDemo={() => setDemoPlaylists(true)}
                 />
@@ -512,7 +518,7 @@ const App = () => {
                 <ProfileScreen
                   onBack={handleBack}
                   onLogout={logout}
-                  notRegistered={notRegistered}
+                  demoReason={demoReason}
                   demoMode={demoProfile}
                   onLoadDemo={() => setDemoProfile(true)}
                 />
@@ -524,7 +530,6 @@ const App = () => {
             />
             <Route path="*" element={<Navigate to="/playlists" replace />} />
           </Routes>
-        )}
       </main>
 
       {hasToken && (

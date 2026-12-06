@@ -35,3 +35,8 @@
   line-height: 1.6;
   color: var(--ink-3);
 }
+
+.link {
+  color: var(--pm-green);
+  text-decoration: none;
+}
