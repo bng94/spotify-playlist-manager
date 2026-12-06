@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Button from "@/components/Button/Button";
 import DemoNotice from "@/components/DemoNotice/DemoNotice";
+import type { DemoReason } from "@/components/DemoNotice/DemoNotice";
 import PageHeader from "@/components/PageHeader/PageHeader";
 import UserAvatar from "@/components/UserAvatar/UserAvatar";
 import { useUser } from "@/contexts/UserContext/UserContext";
@@ -32,7 +33,8 @@ import BackPlaylistButton from "@/components/Button/BackPlaylistButton";
 interface ProfileScreenProps {
   onBack: () => void;
   onLogout: () => void;
-  notRegistered: boolean;
+  /** Set when live data is unavailable (403); null when the API works. */
+  demoReason: DemoReason | null;
   demoMode: boolean;
   onLoadDemo: () => void;
 }
@@ -79,14 +81,14 @@ const Stat = ({
 const ProfileScreen = ({
   onBack,
   onLogout,
-  notRegistered,
+  demoReason,
   demoMode,
   onLoadDemo,
 }: ProfileScreenProps) => {
   const { user } = useUser();
   const effectiveUser = demoMode ? DEMO_USER : user;
   const avatarUrl = effectiveUser?.images?.[0]?.url;
-  const showDemoPrompt = notRegistered && !demoMode;
+  const showDemoPrompt = demoReason !== null && !demoMode;
 
   const [topArtists, setTopArtists] = useState<TopArtist[]>([]);
   const [topTracks, setTopTracks] = useState<SpotifyTrack[]>([]);
@@ -176,7 +178,11 @@ const ProfileScreen = ({
     return (
       <div>
         <PageHeader overline="Account" title="Profile" />
-        <DemoNotice context="profile" onLoadDemo={onLoadDemo} />
+        <DemoNotice
+          context="profile"
+          reason={demoReason}
+          onLoadDemo={onLoadDemo}
+        />
         <div className={styles.actions}>
           <Button variant="secondary" icon="logout" onClick={onLogout}>
             Log out

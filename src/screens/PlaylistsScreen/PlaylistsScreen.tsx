@@ -3,6 +3,7 @@ import type { Playlist } from "@/types";
 import Button from "@/components/Button/Button";
 import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 import DemoNotice from "@/components/DemoNotice/DemoNotice";
+import type { DemoReason } from "@/components/DemoNotice/DemoNotice";
 import PageHeader from "@/components/PageHeader/PageHeader";
 import PlaylistCard from "./PlaylistCard/PlaylistCard";
 import styles from "./PlaylistsScreen.module.css";
@@ -17,7 +18,8 @@ interface PlaylistsScreenProps {
   onDelete: (id: string) => void;
   onNextPage: () => void;
   onPrevPage: () => void;
-  notRegistered: boolean;
+  /** Set when live data is unavailable (403); null when the API works. */
+  demoReason: DemoReason | null;
   demoMode: boolean;
   onLoadDemo: () => void;
 }
@@ -32,7 +34,7 @@ const PlaylistsScreen = ({
   onDelete,
   onNextPage,
   onPrevPage,
-  notRegistered,
+  demoReason,
   demoMode,
   onLoadDemo,
 }: PlaylistsScreenProps) => {
@@ -40,8 +42,8 @@ const PlaylistsScreen = ({
   const hasPrev = offset > 0;
   const hasNext = offset + playlists.length < total;
   const showPagination = total > playlists.length || offset > 0;
-  // Unregistered visitor who hasn't loaded the sample data yet.
-  const showDemoPrompt = notRegistered && !demoMode;
+  // Visitor blocked by a 403 who hasn't loaded the sample data yet.
+  const showDemoPrompt = demoReason !== null && !demoMode;
 
   return (
     <div>
@@ -53,7 +55,7 @@ const PlaylistsScreen = ({
             variant="primary"
             icon="plus"
             onClick={onCreate}
-            disabled={loading || notRegistered}
+            disabled={loading || demoReason !== null}
           >
             New playlist
           </Button>
@@ -75,7 +77,11 @@ const PlaylistsScreen = ({
           ))}
         </div>
       ) : showDemoPrompt ? (
-        <DemoNotice context="playlists and tracks" onLoadDemo={onLoadDemo} />
+        <DemoNotice
+          context="playlists and tracks"
+          reason={demoReason}
+          onLoadDemo={onLoadDemo}
+        />
       ) : playlists.length === 0 ? (
         <div className={`pm-surface-card ${styles.empty}`}>
           <div className={styles.emptyTitle}>No playlists.</div>

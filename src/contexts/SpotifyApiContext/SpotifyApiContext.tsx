@@ -30,9 +30,7 @@ const SpotifyApiProvider = ({ children }: { children: ReactNode }) => {
         pushError("Spotify session expired. Please log in again.");
         logout();
       } else if (error === APP_CONFIG_ERROR) {
-        pushError(
-          "Configuration Error. App Developer need active Premium subscription.",
-        );
+        // No toast — the pages' DemoNotice explains this and offers demo data.
         setAppConfigError(true);
       } else {
         pushError(error);
